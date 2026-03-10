@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BioCoord Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero panel">
+        <p class="eyebrow">Local Bioinformatics Dashboard</p>
+        <h1>BioCoord Workbench</h1>
+        <p class="hero-copy">
+          Fast gene-centric lookup for Ensembl and RefSeq-linked records, exon spans, and HGVS-based
+          coordinate conversion.
+        </p>
+        <div class="hero-actions">
+          <button class="sample-chip" data-fill-gene="TP53">Sample TP53</button>
+          <button class="sample-chip" data-fill-gene="BRCA2">Sample BRCA2</button>
+          <button class="sample-chip" data-fill-variant="KRAS|p.G12D">Sample KRAS p.G12D</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel tool-panel">
+          <div class="section-heading">
+            <p class="kicker">1. Gene Landing Page</p>
+            <h2>Gene Lookup</h2>
+          </div>
+          <form id="gene-form" class="tool-form">
+            <label>
+              <span>Gene symbol</span>
+              <input type="text" name="symbol" placeholder="BRCA2" required />
+            </label>
+            <label>
+              <span>Species</span>
+              <input type="text" name="species" value="homo_sapiens" />
+            </label>
+            <label>
+              <span>Genome build</span>
+              <select name="build">
+                <option value="grch38">GRCh38</option>
+                <option value="grch37">GRCh37</option>
+              </select>
+            </label>
+            <label>
+              <span>External enrichment scope</span>
+              <select name="xref_scope">
+                <option value="top10">Top 10 transcripts</option>
+                <option value="canonical">Canonical transcript only</option>
+                <option value="all">All transcripts</option>
+              </select>
+            </label>
+            <label class="inline-toggle">
+              <input type="hidden" name="include_uniprot_summary" value="false" />
+              <input type="checkbox" name="include_uniprot_summary" value="true" checked />
+              <span>Load canonical UniProt summary</span>
+            </label>
+            <label class="inline-toggle">
+              <input type="checkbox" name="curated_only" value="true" />
+              <span>Hide predicted / unreviewed accessions (XM_, XR_, XP_, TrEMBL)</span>
+            </label>
+            <button type="submit">Fetch gene</button>
+          </form>
+          <p class="tool-note">
+            Returns canonical transcript/protein, transcript-scoped RefSeq accessions, UniProt IDs, a canonical
+            UniProt summary card, and exon-level genomic plus cDNA spans.
+          </p>
+        </section>
+
+        <section class="panel tool-panel">
+          <div class="section-heading">
+            <p class="kicker">2. Variant Resolver</p>
+            <h2>Protein Change to cDNA / Genomic</h2>
+          </div>
+          <form id="variant-form" class="tool-form">
+            <label>
+              <span>Gene symbol</span>
+              <input type="text" name="symbol" placeholder="KRAS" />
+            </label>
+            <label>
+              <span>Protein change</span>
+              <input type="text" name="protein_change" placeholder="p.G12D or p.Gly12Asp" required />
+            </label>
+            <label>
+              <span>Optional transcript/protein accession</span>
+              <input type="text" name="accession" placeholder="ENST..., ENSP..., NM_..., NP_..." />
+            </label>
+            <label>
+              <span>Species</span>
+              <input type="text" name="species" value="homo_sapiens" />
+            </label>
+            <label>
+              <span>Genome build</span>
+              <select name="build">
+                <option value="grch38">GRCh38</option>
+                <option value="grch37">GRCh37</option>
+              </select>
+            </label>
+            <button type="submit">Resolve change</button>
+          </form>
+          <p class="tool-note">
+            If you omit a transcript/protein accession, the app tries the canonical Ensembl transcript/protein
+            first and falls back to a gene-scoped HGVS query.
+          </p>
+        </section>
+
+        <section class="panel tool-panel">
+          <div class="section-heading">
+            <p class="kicker">3. Direct Mapping</p>
+            <h2>Coordinate Mapper</h2>
+          </div>
+          <form id="map-form" class="tool-form">
+            <label>
+              <span>Identifier</span>
+              <input type="text" name="identifier" placeholder="ENST00000288602" required />
+            </label>
+            <label>
+              <span>Coordinate space</span>
+              <select name="coordinate_type">
+                <option value="cdna">cDNA</option>
+                <option value="cds">CDS</option>
+                <option value="translation">Protein translation</option>
+              </select>
+            </label>
+            <label>
+              <span>Region</span>
+              <input type="text" name="region" placeholder="1..250" required />
+            </label>
+            <label>
+              <span>Species</span>
+              <input type="text" name="species" value="homo_sapiens" />
+            </label>
+            <label>
+              <span>Genome build</span>
+              <select name="build">
+                <option value="grch38">GRCh38</option>
+                <option value="grch37">GRCh37</option>
+              </select>
+            </label>
+            <button type="submit">Map coordinates</button>
+          </form>
+          <p class="tool-note">
+            Uses Ensembl mapping endpoints for transcript/protein-based regions, then optionally projects the
+            hit to the alternate human assembly.
+          </p>
+        </section>
+
+        <section class="panel result-panel">
+          <div class="result-header">
+            <div>
+              <p class="kicker">Results</p>
+              <h2>Workbench Output</h2>
+            </div>
+            <div id="status-pill" class="status-pill idle">Idle</div>
+          </div>
+          <div id="result-root" class="result-root">
+            <div class="empty-state">
+              <p>Run a lookup to populate the workbench.</p>
+              <p>Gene panels render structured transcript/exon summaries. Variant and mapping requests render focused coordinate tables.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="xref-template">
+      <span class="xref-chip"></span>
+    </template>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

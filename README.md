@@ -24,6 +24,10 @@ python3 server.py
 
 Then open `http://127.0.0.1:8124` in a browser.
 
+## Extra utilities
+
+- `bam_region_subsetter/` contains a standalone CLI for pulling a genomic interval out of a list of BAM files, either directly with `samtools` or via a short-lived Google Compute Engine VM fallback.
+
 ## Implementation notes
 
 - No Node or package manager is required.

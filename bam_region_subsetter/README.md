@@ -121,6 +121,30 @@ Useful flags:
 - `--show-read-names`: append a short example read-name list for each reported event
 - `--samtools /path/to/samtools`: use a non-default `samtools`
 
+## Read-name extraction between BAMs
+
+`extract_reads_by_name_from_bam.sh` takes all read names from one BAM and extracts matching alignments from a second BAM.
+
+It does this in two passes:
+
+- pass 1: collect unique QNAMEs from the source BAM
+- pass 2: stream the target BAM in its original order and keep records whose QNAME is in that set
+
+This means the target BAM does not need to be read-name sorted.
+
+Example:
+
+```bash
+./bam_region_subsetter/extract_reads_by_name_from_bam.sh \
+  ./source_hits.bam \
+  ./full_dataset.bam \
+  ./matching_reads.bam
+```
+
+Useful flag:
+
+- `--primary-only`: restrict both source-name collection and emitted records to primary alignments
+
 ## Outputs
 
 For each input BAM, the script writes:
